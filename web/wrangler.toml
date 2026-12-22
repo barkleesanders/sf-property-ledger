@@ -8,6 +8,7 @@
 # DO NOT `wrangler deploy` — deployment waits for /ship gates and evidence.
 
 name = "sf-property-ledger"
+logpush = true
 main = "src/worker.ts"
 compatibility_date = "2026-09-01"
 
