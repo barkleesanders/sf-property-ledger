@@ -8,8 +8,15 @@ python3 tests/run_tests.py wave5        # Wave 5 suite only
 python3 tests/run_tests.py supervisor   # supervisor log-dir shell test only
 ```
 
-Exit 0 means every selected suite passed. The runner is stdlib-only
-and streams each suite's output live.
+Exit 0 means every selected suite passed, 1 means something failed, and
+3 means nothing failed but a suite was `SKIPPED-DATA-MISSING` (its checks
+did not run and are not passed). The runner is stdlib-only and streams
+each suite's output live.
+
+A skip happens only when no data exists at all: no `data/` next to the
+repo, no VM default data directory, no `sfledger/indexes/`, and no
+`SFLEDGER_DATA_DIR`. The output lists the missing paths and the fix.
+Anything present but partial or corrupt runs the suite and fails it.
 
 Suites:
 
@@ -19,6 +26,8 @@ Suites:
   the suite takes minutes), MCP list+call, and a content-hash guard
   that the Wave 1–4 snapshots are unchanged. It can also be run
   directly: `python3 tests/test_wave5.py`.
+- `datagate` — `tests/test_data_gate.py`: proves the skip above, and that
+  present-but-broken data still fails, on throwaway copies of the repo.
 - `supervisor` — `harvest/tests/test_supervisor_logdir.sh`: proves
   `harvest/run_supervised.sh` creates a missing nested log directory,
   including the negative/failure-marker case.

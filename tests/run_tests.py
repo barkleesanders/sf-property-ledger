@@ -7,6 +7,7 @@ This is the official way to run the Python test suites:
     python3 tests/run_tests.py wave5      # only the Wave 5 suite
     python3 tests/run_tests.py filingids  # only the filing-ID suite
     python3 tests/run_tests.py supervisor # only the supervisor shell test
+    python3 tests/run_tests.py datagate   # only the data-missing-path checks
 
 Why not pytest? Decided 2026-10-13 (see tests/README.md and
 docs/IMPROVEMENTS.md):
@@ -24,7 +25,8 @@ docs/IMPROVEMENTS.md):
 - tests/conftest.py makes any pytest invocation fail loudly with a
   pointer here, instead of collecting nothing.
 
-Exit code is 0 only if every selected suite passes. Suite output is
+Exit code is 0 only if every selected suite passes; 1 if any fails; 3 if
+nothing failed but a suite was SKIPPED-DATA-MISSING. Suite output is
 streamed live (the Wave 5 suite takes ~3-4 minutes: each of its 7 CLI
 checks respawns the CLI, which reloads the ~98MB indexes).
 """
@@ -40,7 +42,11 @@ SUITES = {
     "wave5": [sys.executable, str(REPO / "tests" / "test_wave5.py")],
     "filingids": [sys.executable, str(REPO / "tests" / "test_filing_ids.py")],
     "supervisor": ["bash", str(REPO / "harvest" / "tests" / "test_supervisor_logdir.sh")],
+    "datagate": [sys.executable, str(REPO / "tests" / "test_data_gate.py")],
 }
+
+# Suites that may exit 3 to mean "data absent, not run" (tests/data_gate.py).
+DATA_SUITES = {"wave5"}
 
 
 def main(argv):
@@ -51,19 +57,30 @@ def main(argv):
               f"choose from: {', '.join(SUITES)}", file=sys.stderr)
         return 2
     failures = []
+    skipped = []
     for name in names:
         cmd = SUITES[name]
         print(f"=== suite {name}: {' '.join(cmd)}", flush=True)
         t0 = time.time()
         rc = subprocess.run(cmd, cwd=REPO).returncode
         elapsed = time.time() - t0
-        print(f"=== suite {name}: {'PASS' if rc == 0 else 'FAIL'} "
+        skip = rc == 3 and name in DATA_SUITES
+        verdict = ("PASS" if rc == 0 else
+                   "SKIPPED-DATA-MISSING" if skip else "FAIL")
+        print(f"=== suite {name}: {verdict} "
               f"(exit {rc}, {elapsed:.1f}s)\n", flush=True)
-        if rc != 0:
+        if skip:
+            skipped.append(name)
+        elif rc != 0:
             failures.append(name)
+    if skipped:
+        print("SKIPPED-DATA-MISSING SUITES (not run, not passed):",
+              ", ".join(skipped))
     if failures:
         print("FAILING SUITES:", ", ".join(failures))
         return 1
+    if skipped:
+        return 3
     print("ALL SUITES PASS")
     return 0
 

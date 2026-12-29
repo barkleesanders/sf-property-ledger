@@ -2,7 +2,9 @@
 """Wave 5 tests — run against the REAL ledger indexes (no mocks).
 
 Usage:  python3 repo/tests/test_wave5.py
-Exit 0 = all pass. The store loads once (~17s); keep additions cheap.
+Exit 0 = all pass. Exit 3 = SKIPPED-DATA-MISSING: the data-independent
+checks passed but no data or indexes exist, so the rest did not run.
+The store loads once (~17s); keep additions cheap.
 """
 
 import hashlib
@@ -18,9 +20,13 @@ import time
 # exactly the path that was previously hardcoded.
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from sfledger import queries  # noqa: E402
 from sfledger.models import RC_DISCLAIMER  # noqa: E402
+import data_gate  # noqa: E402  (tests/data_gate.py)
+
+MISSING_DATA = data_gate.missing_data(REPO)
 
 FAILURES = []
 
@@ -70,8 +76,9 @@ for _mod_name in ("queries.py", "build_indexes.py"):
         check(f"{_mod_name} has no hardcoded VM goal path",
               "workspace/goals/sf-property-verification-ledger" not in _f.read())
 _dd = data_dir_mod.data_dir_info()
-check("data_dir resolves to an existing directory on this layout",
-      _dd["exists"] and os.path.isdir(_dd["data_dir"]), str(_dd))
+if not MISSING_DATA:
+    check("data_dir resolves to an existing directory on this layout",
+          _dd["exists"] and os.path.isdir(_dd["data_dir"]), str(_dd))
 check("build_indexes data paths derive from resolved data_dir",
       build_mod.DATA_DIR == _dd["data_dir"]
       and build_mod.PARCELS == os.path.join(_dd["data_dir"], "wave2",
@@ -130,6 +137,16 @@ check("audit_wave4 data paths derive from resolved data_dir",
       and _audit_mod.OUT == os.path.join(_dd["data_dir"], "wave4")
       and os.path.realpath(_audit_mod.REPO_DIR) == os.path.realpath(REPO),
       _audit_mod.DATA_DIR)
+
+# ------------------------------------------------- data-missing boundary
+# Everything above needs no data. Everything below needs snapshots/indexes.
+if MISSING_DATA:
+    print()
+    if FAILURES:
+        print("FAILURES:", FAILURES)
+        sys.exit(1)
+    print(data_gate.skip_report("wave5", MISSING_DATA, REPO))
+    sys.exit(data_gate.SKIP_EXIT)
 
 # ------------------------------------------------------------- known fixtures
 
