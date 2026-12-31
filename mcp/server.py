@@ -118,6 +118,14 @@ def main():
             msg = json.loads(line)
         except json.JSONDecodeError:
             continue  # not a frame; ignore
+        if not isinstance(msg, dict):
+            # Valid JSON but not a Request object (e.g. [], 123, "x", null,
+            # or a JSON-RPC batch array, which this server does not
+            # support): answer once with Invalid Request and keep serving.
+            stdout.write(json.dumps(
+                _err(None, -32600, "Invalid Request: expected a JSON object")) + "\n")
+            stdout.flush()
+            continue
         mid = msg.get("id")
         method = msg.get("method", "")
         try:
