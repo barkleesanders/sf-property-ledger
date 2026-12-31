@@ -26,6 +26,10 @@ Suites:
   the suite takes minutes), MCP list+call, and a content-hash guard
   that the Wave 1–4 snapshots are unchanged. It can also be run
   directly: `python3 tests/test_wave5.py`.
+- `mcpprotocol` — `tests/test_mcp_protocol.py`: drives `mcp/server.py` over
+  stdin/stdout, no data needed: non-object JSON lines get one Invalid
+  Request error and the server keeps serving, valid requests and
+  notifications behave as before.
 - `datagate` — `tests/test_data_gate.py`: proves the skip above, and that
   present-but-broken data still fails, on throwaway copies of the repo.
 - `supervisor` — `harvest/tests/test_supervisor_logdir.sh`: proves
