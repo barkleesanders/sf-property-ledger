@@ -28,6 +28,14 @@ Suites:
   directly: `python3 tests/test_wave5.py`.
 - `datagate` — `tests/test_data_gate.py`: proves the skip above, and that
   present-but-broken data still fails, on throwaway copies of the repo.
+- `harvestresume` — `tests/test_harvest_resume.py`: runs
+  `harvest/socrata_harvest.py` against a mocked 7-row dataset (page size
+  3, no network), kills it between a page write and its manifest save
+  (and before the first manifest exists, and mid-write), and proves the
+  resumed snapshot is byte-identical to an uninterrupted one; also that a
+  kept part that fails its recorded page hashes, a snapshot shorter than
+  the manifest, a changed page size, and a final line count that
+  disagrees with the manifest all stop with exit 4.
 - `supervisor` — `harvest/tests/test_supervisor_logdir.sh`: proves
   `harvest/run_supervised.sh` creates a missing nested log directory,
   including the negative/failure-marker case.
