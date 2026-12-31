@@ -8,6 +8,7 @@ This is the official way to run the Python test suites:
     python3 tests/run_tests.py filingids  # only the filing-ID suite
     python3 tests/run_tests.py supervisor # only the supervisor shell test
     python3 tests/run_tests.py datagate   # only the data-missing-path checks
+    python3 tests/run_tests.py harvestresume  # only the harvester resume checks
 
 Why not pytest? Decided 2026-10-13 (see tests/README.md and
 docs/IMPROVEMENTS.md):
@@ -43,6 +44,7 @@ SUITES = {
     "filingids": [sys.executable, str(REPO / "tests" / "test_filing_ids.py")],
     "supervisor": ["bash", str(REPO / "harvest" / "tests" / "test_supervisor_logdir.sh")],
     "datagate": [sys.executable, str(REPO / "tests" / "test_data_gate.py")],
+    "harvestresume": [sys.executable, str(REPO / "tests" / "test_harvest_resume.py")],
 }
 
 # Suites that may exit 3 to mean "data absent, not run" (tests/data_gate.py).
