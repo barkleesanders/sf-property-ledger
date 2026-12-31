@@ -6,6 +6,7 @@ This is the official way to run the Python test suites:
     python3 tests/run_tests.py            # all suites
     python3 tests/run_tests.py wave5      # only the Wave 5 suite
     python3 tests/run_tests.py filingids  # only the filing-ID suite
+    python3 tests/run_tests.py mcpprotocol  # only the MCP stdio protocol checks
     python3 tests/run_tests.py supervisor # only the supervisor shell test
     python3 tests/run_tests.py datagate   # only the data-missing-path checks
     python3 tests/run_tests.py harvestresume  # only the harvester resume checks
@@ -42,6 +43,7 @@ REPO = Path(__file__).resolve().parent.parent
 SUITES = {
     "wave5": [sys.executable, str(REPO / "tests" / "test_wave5.py")],
     "filingids": [sys.executable, str(REPO / "tests" / "test_filing_ids.py")],
+    "mcpprotocol": [sys.executable, str(REPO / "tests" / "test_mcp_protocol.py")],
     "supervisor": ["bash", str(REPO / "harvest" / "tests" / "test_supervisor_logdir.sh")],
     "datagate": [sys.executable, str(REPO / "tests" / "test_data_gate.py")],
     "harvestresume": [sys.executable, str(REPO / "tests" / "test_harvest_resume.py")],
