@@ -1,0 +1,12 @@
+{
+  "hard_limit_seconds": 60,
+  "slow_threshold": 10,
+  "test_command": "python3 tests/run_tests.py filingids mcpprotocol supervisor datagate harvestresume",
+  "nightly_command": "python3 tests/run_tests.py",
+  "nightly_globs": [
+    "test/e2e/**",
+    "tests/e2e/**",
+    "**/*e2e*",
+    "**/*slow*"
+  ]
+}
