@@ -6,10 +6,11 @@ disagreement — preserve it as a recorded conflict instead.
 
 ## Open
 
-- [ ] 2026-12-29: `cd web && npm run typecheck` fails on a bare clone (`src/worker.ts(15,24)` TS2307, cannot find `./data/bundle.json`). The bundle is a `build:data` output that needs the data, so the typecheck cannot tell "data missing" from a type error.
 - [ ] 2026-12-29: `cd web && npm run test:daemon` on a bare clone reports 11 failures as `ERR_STREAM_DESTROYED`, including the protocol-robustness cases. The daemon exits at startup with `IndexNotBuilt` (parcels.idx.json); the harness should report data missing, as `tests/run_tests.py` now does.
 
 ## Landed
+
+- 2027-01-02: **Web typecheck tells missing bundle apart from a type error** — `npm run typecheck` now runs `web/scripts/typecheck.mjs`, which runs the same `tsc --noEmit` and, only when `src/data/bundle.json` is absent and the sole error is worker.ts TS2307 for that bundle, reports `SKIPPED-DATA-MISSING` with remediation and exit 3 (not a pass), mirroring `tests/run_tests.py`. Any other error keeps tsc's exit code. Evidence (Daytona bare clone, base 0b96dfc): before exit 2 TS2307; after exit 3 SKIPPED-DATA-MISSING with no other tsc errors; planted real type error alongside still exit 2; bundle present exit 0; `npm test` faq 12/12 plus node tests 8/8 (incl. 5 new classifyTypecheck cases); canonical runner exit 3, wave5 SKIPPED-DATA-MISSING, other suites PASS. NOT verified: typecheck against a real built bundle (data not in sandbox; a placeholder bundle only proved the present-path exit).
 
 - 2026-12-29: **Canonical runner tells missing data apart from failure** — on a bare clone `python3 tests/run_tests.py` exited 1 because wave5 raised `IndexNotBuilt`. Now, only when there is no sibling `data/`, no VM default data dir, no `sfledger/indexes/` and no `SFLEDGER_DATA_DIR`, wave5 runs its data-independent checks, lists the missing paths and the fix, and reports `SKIPPED-DATA-MISSING` (exit 3, not a pass). Present but empty, partial or corrupt data still fails with exit 1. No assertion was removed or loosened. New suite `datagate` (`tests/test_data_gate.py`, 9 checks) covers this; a gate that never skips or always skips makes it fail. Evidence (Daytona, base e2c9e18): filingids, supervisor, datagate PASS, wave5 SKIPPED-DATA-MISSING, web `npm test` 12/12; old and new wave5 printed identical check lines on an empty data dir and on a corrupt index. NOT verified: a run with the real data (not available in the sandbox).
 

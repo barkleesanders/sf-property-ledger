@@ -17,11 +17,11 @@
     "dev": "tsx watch src/index.tsx",
     "dev:worker": "wrangler dev",
     "start": "tsx src/index.tsx",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/typecheck.mjs",
     "build:data": "node scripts/build-data.mjs",
     "seed:r2": "node scripts/seed-r2.mjs",
     "build:faq": "esbuild src/faq/faq-island.tsx --bundle --format=esm --minify --target=es2022 --jsx=automatic --jsx-import-source=hono/jsx/dom --outfile=public/faq-island.js && cp src/faq/faq.css public/faq.css",
-    "test": "tsx src/faq/faq.test.ts && node --test scripts/seed-r2.test.mjs",
+    "test": "tsx src/faq/faq.test.ts && node --test scripts/seed-r2.test.mjs scripts/typecheck.test.mjs",
     "test:daemon": "node scripts/test-cli-daemon.mjs",
     "lint:observability": "node scripts/check-observability.mjs",
     "test:wide-event": "tsx src/wide-event.test.ts"
